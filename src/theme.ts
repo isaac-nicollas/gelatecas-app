@@ -1,18 +1,20 @@
 // Arquivo: src/theme.ts
-// Cores e espaçamentos usados em todo o app (um só lugar para mudar o visual).
 export const cores = {
-  primaria: '#0f766e',
-  primariaClara: '#ccfbf1',
-  fundo: '#f3f4f6',
+  primaria: '#15803d',        // Verde IFMA principal
+  primariaEscura: '#166534',  // Verde para cabeçalhos e destaques
+  primariaClara: '#dcfce7',   // Verde suave para fundos e selos
+  fundo: '#f8fafc',           // Cinza-azulado bem claro (visual limpo)
   branco: '#ffffff',
-  texto: '#111827',
-  textoSuave: '#6b7280',
-  borda: '#d1d5db',
-  erro: '#b91c1c',
+  texto: '#0f172a',
+  textoSuave: '#64748b',
+  borda: '#e2e8f0',
+  erro: '#dc2626',
   erroFundo: '#fee2e2',
-  sucesso: '#065f46',
-  sucessoFundo: '#d1fae5',
+  sucesso: '#15803d',
+  sucessoFundo: '#dcfce7',
   perigo: '#dc2626',
+  troca: '#1d4ed8',
+  trocaFundo: '#dbeafe',
 };
 
 export const espaco = { p: 8, m: 16, g: 24 };

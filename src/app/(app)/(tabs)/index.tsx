@@ -1,75 +1,79 @@
 // Arquivo: src/app/(app)/(tabs)/index.tsx
-// Tela Início: lista de livros disponíveis, com busca e filtros (RF05, RF06 e RF07).
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Chip } from '../../../components/Chip';
-import { Carregando, EstadoErro, EstadoVazio } from '../../../components/Estados';
-import { Feedback } from '../../../components/Feedback';
-import { LivroCard } from '../../../components/LivroCard';
-import { useAuth } from '../../../context/AuthContext';
-import { mensagemDeErro } from '../../../services/api';
-import { cores } from '../../../theme';
-import { Categoria, Livro, ROTULO_TIPO, Tipo } from '../../../types';
+import { Ionicons } from "@expo/vector-icons";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Chip } from "../../../components/Chip";
+import {
+  Carregando,
+  EstadoErro,
+  EstadoVazio,
+} from "../../../components/Estados";
+import { Feedback } from "../../../components/Feedback";
+import { LivroCard } from "../../../components/LivroCard";
+import { useAuth } from "../../../context/AuthContext";
+import { mensagemDeErro } from "../../../services/api";
+import { cores } from "../../../theme";
+import { Categoria, Livro, ROTULO_TIPO, Tipo } from "../../../types";
 
 export default function InicioScreen() {
-  const { apiFetch } = useAuth();
+  const { apiFetch, usuario } = useAuth();
 
-  // dados da lista e estados da tela
   const [livros, setLivros] = useState<Livro[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  // busca e filtros
-  const [buscaDigitada, setBuscaDigitada] = useState('');
-  const [busca, setBusca] = useState('');
+  const [buscaDigitada, setBuscaDigitada] = useState("");
+  const [busca, setBusca] = useState("");
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   const [tipo, setTipo] = useState<Tipo | null>(null);
 
-  // Evita que uma resposta antiga sobrescreva uma mais nova quando os filtros mudam rápido
   const ultimaRequisicao = useRef(0);
 
-  // Espera 400 ms depois da última tecla antes de buscar na API (não chama a cada letra)
   useEffect(() => {
     const temporizador = setTimeout(() => setBusca(buscaDigitada.trim()), 400);
     return () => clearTimeout(temporizador);
   }, [buscaDigitada]);
 
-  // Carrega as categorias uma vez (usadas nos filtros)
   useEffect(() => {
     let ativo = true;
-    apiFetch<Categoria[]>('/categorias')
+    apiFetch<Categoria[]>("/categorias")
       .then((dados) => {
         if (ativo) setCategorias(dados);
       })
-      .catch(() => {
-        // sem categorias os filtros não aparecem, mas a lista continua funcionando
-      });
+      .catch(() => {});
     return () => {
       ativo = false;
     };
   }, [apiFetch]);
 
-  // Busca os livros na API conforme a busca e os filtros escolhidos
   const carregar = useCallback(async () => {
     const numero = ++ultimaRequisicao.current;
-
     const partes: string[] = [];
     if (busca) partes.push(`busca=${encodeURIComponent(busca)}`);
     if (categoriaId) partes.push(`categoria_id=${categoriaId}`);
     if (tipo) partes.push(`tipo=${tipo}`);
-    const consulta = partes.length ? `?${partes.join('&')}` : '';
+    const consulta = partes.length ? `?${partes.join("&")}` : "";
 
     try {
       const dados = await apiFetch<Livro[]>(`/livros${consulta}`);
-      if (numero !== ultimaRequisicao.current) return; // resposta antiga: ignora
+      if (numero !== ultimaRequisicao.current) return;
       setLivros(dados);
       setErro(null);
     } catch (e) {
       if (numero !== ultimaRequisicao.current) return;
-      setErro(mensagemDeErro(e, 'Erro ao carregar os livros.'));
+      setErro(mensagemDeErro(e, "Erro ao carregar os livros."));
     } finally {
       if (numero === ultimaRequisicao.current) {
         setCarregando(false);
@@ -78,51 +82,102 @@ export default function InicioScreen() {
     }
   }, [apiFetch, busca, categoriaId, tipo]);
 
-  // Recarrega sempre que a tela ganha foco (ex.: ao voltar do cadastro de um livro) ou os filtros mudam
   useFocusEffect(
     useCallback(() => {
       carregar();
     }, [carregar]),
   );
 
-  function tentarNovamente() {
-    setErro(null);
-    setCarregando(true);
-    carregar();
-  }
-
-  function atualizar() {
-    setAtualizando(true);
-    carregar();
-  }
+  const primeiroNome = usuario?.nome?.split(" ")[0] ?? "Leitor";
 
   if (carregando) return <Carregando />;
-  if (erro && livros.length === 0) return <EstadoErro mensagem={erro} aoTentarNovamente={tentarNovamente} />;
+  if (erro && livros.length === 0) {
+    return (
+      <EstadoErro
+        mensagem={erro}
+        aoTentarNovamente={() => {
+          setErro(null);
+          setCarregando(true);
+          carregar();
+        }}
+      />
+    );
+  }
 
   return (
     <View style={styles.tela}>
-      {/* Busca e filtros */}
-      <View style={styles.filtros}>
-        <TextInput
-          style={styles.busca}
-          placeholder="Buscar por título ou autor"
-          placeholderTextColor={cores.textoSuave}
-          value={buscaDigitada}
-          onChangeText={setBuscaDigitada}
-          autoCorrect={false}
-        />
+      {/* Cabeçalho Verde IFMA */}
+      <View style={styles.cabecalho}>
+        <View style={styles.cabecalhoTopo}>
+          <View>
+            <Text style={styles.saudacao}>Olá, {primeiroNome}</Text>
+            <Text style={styles.subSaudacao}>
+              Gelatecas · IFMA Campus Timon
+            </Text>
+          </View>
+          <View style={styles.iconeHeader}>
+            <Ionicons name="library-outline" size={22} color={cores.branco} />
+          </View>
+        </View>
 
+        <View style={styles.caixaBusca}>
+          <Ionicons
+            name="search"
+            size={18}
+            color={cores.textoSuave}
+            style={{ marginRight: 8 }}
+          />
+          <TextInput
+            style={styles.busca}
+            placeholder="Buscar por título ou autor..."
+            placeholderTextColor={cores.textoSuave}
+            value={buscaDigitada}
+            onChangeText={setBuscaDigitada}
+            autoCorrect={false}
+          />
+          {buscaDigitada.length > 0 && (
+            <TouchableOpacity onPress={() => setBuscaDigitada("")}>
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={cores.textoSuave}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
+      {/* Filtros */}
+      <View style={styles.filtros}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <Chip rotulo="Todas" ativo={categoriaId === null} onPress={() => setCategoriaId(null)} />
+          <Chip
+            rotulo="Todas"
+            ativo={categoriaId === null}
+            onPress={() => setCategoriaId(null)}
+          />
           {categorias.map((c) => (
-            <Chip key={c.id} rotulo={c.nome} ativo={categoriaId === c.id} onPress={() => setCategoriaId(c.id)} />
+            <Chip
+              key={c.id}
+              rotulo={c.nome}
+              ativo={categoriaId === c.id}
+              onPress={() => setCategoriaId(c.id)}
+            />
           ))}
         </ScrollView>
 
         <View style={styles.linhaChips}>
-          <Chip rotulo="Todos" ativo={tipo === null} onPress={() => setTipo(null)} />
+          <Chip
+            rotulo="Todos"
+            ativo={tipo === null}
+            onPress={() => setTipo(null)}
+          />
           {(Object.keys(ROTULO_TIPO) as Tipo[]).map((t) => (
-            <Chip key={t} rotulo={ROTULO_TIPO[t]} ativo={tipo === t} onPress={() => setTipo(t)} />
+            <Chip
+              key={t}
+              rotulo={ROTULO_TIPO[t]}
+              ativo={tipo === t}
+              onPress={() => setTipo(t)}
+            />
           ))}
         </View>
       </View>
@@ -133,25 +188,42 @@ export default function InicioScreen() {
         </View>
       )}
 
-      {/* Lista de livros */}
       <FlatList
         data={livros}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.lista}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={atualizando}
+            onRefresh={() => {
+              setAtualizando(true);
+              carregar();
+            }}
+          />
+        }
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <LivroCard
             livro={item}
-            onPress={() => router.push({ pathname: '/livro/[id]', params: { id: String(item.id) } })}
+            onPress={() =>
+              router.push({
+                pathname: "/livro/[id]",
+                params: { id: String(item.id) },
+              })
+            }
           />
         )}
-        ListEmptyComponent={<EstadoVazio mensagem="Nenhum livro encontrado." />}
+        ListEmptyComponent={
+          <EstadoVazio mensagem="Nenhum livro disponível encontrado." />
+        }
       />
 
-      {/* Botão flutuante para cadastrar um livro */}
-      <TouchableOpacity style={styles.fab} onPress={() => router.push('/livro/novo')}>
-        <Text style={styles.fabTexto}>+</Text>
+      <TouchableOpacity
+        activeOpacity={0.85}
+        style={styles.fab}
+        onPress={() => router.push("/livro/novo")}
+      >
+        <Ionicons name="add" size={30} color={cores.branco} />
       </TouchableOpacity>
     </View>
   );
@@ -159,31 +231,57 @@ export default function InicioScreen() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  filtros: { padding: 16, paddingBottom: 4 },
-  busca: {
-    backgroundColor: cores.branco,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: cores.texto,
-    marginBottom: 10,
+  cabecalho: {
+    backgroundColor: cores.primaria,
+    paddingTop: 52,
+    paddingHorizontal: 18,
+    paddingBottom: 18,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
-  linhaChips: { flexDirection: 'row' },
+  cabecalhoTopo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  saudacao: { fontSize: 22, fontWeight: "800", color: cores.branco },
+  subSaudacao: { fontSize: 13, color: cores.primariaClara, marginTop: 2 },
+  iconeHeader: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  caixaBusca: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: cores.branco,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    elevation: 2,
+  },
+  busca: { flex: 1, paddingVertical: 11, fontSize: 15, color: cores.texto },
+  filtros: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 2 },
+  linhaChips: { flexDirection: "row" },
   avisoErro: { paddingHorizontal: 16 },
-  lista: { padding: 16, paddingTop: 8, paddingBottom: 100 },
+  lista: { padding: 16, paddingTop: 6, paddingBottom: 100 },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     right: 20,
     bottom: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     backgroundColor: cores.primaria,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     elevation: 6,
+    shadowColor: cores.primaria,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
   },
-  fabTexto: { color: cores.branco, fontSize: 30, lineHeight: 34 },
 });

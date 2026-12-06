@@ -1,22 +1,39 @@
 // Arquivo: src/components/CampoTexto.tsx
-// Campo de formulário com rótulo e mensagem de erro logo abaixo.
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { cores } from '../theme';
+import { Ionicons } from "@expo/vector-icons";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from "react-native";
+import { cores } from "../theme";
 
 type Props = TextInputProps & {
   rotulo: string;
   erro?: string;
+  icone?: keyof typeof Ionicons.glyphMap;
 };
 
-export function CampoTexto({ rotulo, erro, style, ...resto }: Props) {
+export function CampoTexto({ rotulo, erro, icone, style, ...resto }: Props) {
   return (
     <View style={styles.grupo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
-      <TextInput
-        style={[styles.campo, erro ? styles.campoComErro : null, style]}
-        placeholderTextColor={cores.textoSuave}
-        {...resto}
-      />
+      <View style={[styles.caixa, erro ? styles.caixaErro : null]}>
+        {icone && (
+          <Ionicons
+            name={icone}
+            size={20}
+            color={cores.textoSuave}
+            style={styles.icone}
+          />
+        )}
+        <TextInput
+          style={[styles.campo, style]}
+          placeholderTextColor={cores.textoSuave}
+          {...resto}
+        />
+      </View>
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
     </View>
   );
@@ -24,16 +41,28 @@ export function CampoTexto({ rotulo, erro, style, ...resto }: Props) {
 
 const styles = StyleSheet.create({
   grupo: { marginBottom: 14 },
-  rotulo: { fontSize: 14, fontWeight: '600', color: cores.texto, marginBottom: 6 },
-  campo: {
-    borderWidth: 1,
+  rotulo: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: cores.texto,
+    marginBottom: 6,
+  },
+  caixa: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1.5,
     borderColor: cores.borda,
     backgroundColor: cores.branco,
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  },
+  caixaErro: { borderColor: cores.erro, backgroundColor: "#fff5f5" },
+  icone: { marginRight: 8 },
+  campo: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 15,
     color: cores.texto,
   },
-  campoComErro: { borderColor: cores.erro },
-  erro: { color: cores.erro, fontSize: 13, marginTop: 4 },
+  erro: { color: cores.erro, fontSize: 12, marginTop: 4, fontWeight: "500" },
 });
