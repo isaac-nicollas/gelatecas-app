@@ -1,22 +1,87 @@
-// Arquivo: src/app/(app)/livro/editar/[id].tsx
-// Tela de edição do livro. Será implementada na Fase 4 reutilizando o componente LivroForm.
-import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-import { cores } from '../../../../theme';
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Alert } from "react-native";
+import { Carregando, EstadoErro } from "../../../../components/Estados";
+import { LivroForm } from "../../../../components/LivroForm";
+import { useAuth } from "../../../../context/AuthContext";
+import { mensagemDeErro } from "../../../../services/api";
+import type { Categoria, Livro, NovoLivro } from "../../../../types";
 
 export default function EditarLivroScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { apiFetch } = useAuth();
+
+  const [livro, setLivro] = useState<Livro | null>(null);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    let ativo = true;
+    Promise.all([
+      apiFetch<Livro>(`/livros/${id}`),
+      apiFetch<Categoria[]>("/categorias"),
+    ])
+      .then(([dadosLivro, dadosCategorias]) => {
+        if (!ativo) return;
+        setLivro(dadosLivro);
+        setCategorias(dadosCategorias);
+      })
+      .catch((e) => {
+        if (ativo)
+          setErro(mensagemDeErro(e, "Erro ao carregar os dados do livro."));
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [apiFetch, id, tentativa]);
+
+  const salvar = useCallback(
+    async (dados: NovoLivro) => {
+      await apiFetch(`/livros/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(dados),
+      });
+      Alert.alert("Sucesso!", "Livro atualizado com sucesso!", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    },
+    [apiFetch, id],
+  );
+
+  if (carregando) return <Carregando />;
+  if (erro || !livro) {
+    return (
+      <EstadoErro
+        mensagem={erro ?? "Livro não encontrado."}
+        aoTentarNovamente={() => {
+          setErro(null);
+          setCarregando(true);
+          setTentativa((t) => t + 1);
+        }}
+      />
+    );
+  }
 
   return (
-    <View style={styles.tela}>
-      <Text style={styles.titulo}>Editar livro #{id}</Text>
-      <Text style={styles.texto}>A tela de edição será concluída na Fase 4.</Text>
-    </View>
+    <LivroForm
+      categorias={categorias}
+      textoBotao="Salvar alterações"
+      valoresIniciais={{
+        titulo: livro.titulo,
+        autor: livro.autor,
+        descricao: livro.descricao ?? "",
+        categoria_id: livro.categoria.id,
+        condicao: livro.condicao,
+        tipo: livro.tipo,
+        local_retirada: livro.local_retirada,
+      }}
+      onSubmit={salvar}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  tela: { flex: 1, padding: 24, backgroundColor: cores.fundo },
-  titulo: { fontSize: 22, fontWeight: 'bold', color: cores.texto, marginBottom: 8 },
-  texto: { color: cores.textoSuave, fontSize: 16 },
-});
