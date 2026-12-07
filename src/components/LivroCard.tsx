@@ -1,4 +1,3 @@
-// Arquivo: src/components/LivroCard.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { cores } from "../theme";

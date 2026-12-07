@@ -1,5 +1,3 @@
-// Arquivo: src/components/Estados.tsx
-// Telas de apoio: carregando, erro (com "Tentar novamente") e lista vazia.
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { cores } from '../theme';
 

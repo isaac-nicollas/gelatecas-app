@@ -1,4 +1,3 @@
-// Arquivo: src/components/Botao.tsx
 import { Ionicons } from "@expo/vector-icons";
 import {
   ActivityIndicator,

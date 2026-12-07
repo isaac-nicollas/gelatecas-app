@@ -1,4 +1,3 @@
-// Arquivo: src/theme.ts
 export const cores = {
   primaria: '#15803d',        // Verde IFMA principal
   primariaEscura: '#166534',  // Verde para cabeçalhos e destaques

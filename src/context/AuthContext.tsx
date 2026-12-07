@@ -1,5 +1,3 @@
-// Arquivo: src/context/AuthContext.tsx
-// Context API: guarda o token e o usuário logado e deixa tudo disponível para qualquer tela.
 import * as SecureStore from 'expo-secure-store';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, request } from '../services/api';
@@ -11,10 +9,9 @@ const CHAVE_USUARIO = 'gelatecas_usuario';
 type AuthContextType = {
   token: string | null;
   usuario: Usuario | null;
-  carregando: boolean; // true enquanto a sessão salva no aparelho está sendo lida
+  carregando: boolean; 
   entrar: (token: string, usuario: Usuario) => Promise<void>;
   sair: () => Promise<void>;
-  // fetch já autenticado: envia o token e desloga o usuário se a API responder 401
   apiFetch: <T>(caminho: string, opcoes?: RequestInit) => Promise<T>;
 };
 
@@ -25,7 +22,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [carregando, setCarregando] = useState(true);
 
-  // Ao abrir o app, recupera a sessão salva (mantém o usuário logado)
   useEffect(() => {
     async function restaurarSessao() {
       try {
@@ -63,7 +59,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         return await request<T>(caminho, { ...opcoes, token });
       } catch (erro) {
-        // Token expirado ou inválido: encerra a sessão (as rotas protegidas voltam ao login)
         if (erro instanceof ApiError && erro.status === 401) await sair();
         throw erro;
       }
@@ -79,7 +74,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }
 
-// Atalho para usar o contexto nas telas: const { usuario, sair } = useAuth();
 export function useAuth() {
   return useContext(AuthContext);
 }

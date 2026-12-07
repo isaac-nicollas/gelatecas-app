@@ -1,4 +1,4 @@
-// Arquivo: src/app/(app)/livro/[id].tsx
+
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";

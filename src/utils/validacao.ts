@@ -1,13 +1,10 @@
-// Arquivo: src/utils/validacao.ts
-// Validações dos formulários. Cada função devolve um objeto { campo: "mensagem de erro" }.
-// Se o objeto voltar vazio, os dados estão válidos.
+
 import type { Condicao, Tipo, Vinculo } from '../types';
 
 export type Erros = Record<string, string>;
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Telefone é opcional; se informado, precisa ter 10 ou 11 dígitos
 function telefoneValido(telefone: string) {
   const digitos = telefone.replace(/\D/g, '');
   return digitos.length === 10 || digitos.length === 11;

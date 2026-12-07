@@ -1,5 +1,3 @@
-// Arquivo: src/app/(app)/livro/novo.tsx
-// Tela de cadastro de livro (RF04): primeira funcionalidade de CRUD integrada à API.
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';

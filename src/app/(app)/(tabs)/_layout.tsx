@@ -1,5 +1,4 @@
-// Arquivo: src/app/(app)/(tabs)/_layout.tsx
-// Barra de abas: Início | Meus livros | Perfil.
+
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { cores } from "../../../theme";

@@ -1,4 +1,3 @@
-// Arquivo: src/components/CampoTexto.tsx
 import { Ionicons } from "@expo/vector-icons";
 import {
   StyleSheet,

@@ -1,5 +1,3 @@
-// Arquivo: src/components/Feedback.tsx
-// Faixa colorida para avisos de sucesso ou erro.
 import { StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme';
 

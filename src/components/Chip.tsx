@@ -1,5 +1,3 @@
-// Arquivo: src/components/Chip.tsx
-// "Pílula" selecionável, usada nos filtros da lista e nas opções do formulário.
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { cores } from '../theme';
 

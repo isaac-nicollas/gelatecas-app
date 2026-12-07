@@ -1,5 +1,3 @@
-// Arquivo: src/app/(app)/(tabs)/meus-livros.tsx
-// Tela "Meus livros": lista os livros do usuário com atalhos de edição e exclusão (RF10 e RF11).
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {

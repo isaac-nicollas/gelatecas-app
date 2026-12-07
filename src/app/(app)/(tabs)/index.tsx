@@ -1,4 +1,4 @@
-// Arquivo: src/app/(app)/(tabs)/index.tsx
+
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";

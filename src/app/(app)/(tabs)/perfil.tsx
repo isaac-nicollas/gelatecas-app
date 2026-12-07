@@ -1,4 +1,4 @@
-// Arquivo: src/app/(app)/(tabs)/perfil.tsx
+
 import { Ionicons } from "@expo/vector-icons";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { Botao } from "../../../components/Botao";

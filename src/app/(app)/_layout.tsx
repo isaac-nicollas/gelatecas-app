@@ -1,5 +1,4 @@
-// Arquivo: src/app/(app)/_layout.tsx
-// Guarda das rotas protegidas: sem token, redireciona para o login (RF14).
+
 import { Redirect, Stack } from 'expo-router';
 import { Carregando } from '../../components/Estados';
 import { useAuth } from '../../context/AuthContext';
